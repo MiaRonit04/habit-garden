@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: habitgarden
+      POSTGRES_PASSWORD: habitgarden
+      POSTGRES_DB: habitgarden
+    ports:
+      - "5432:5432"
+    volumes:
+      - habitgarden-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habitgarden"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  habitgarden-data:

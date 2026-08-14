@@ -1,0 +1,37 @@
+// Habit Garden — Prisma schema
+// Dates for check-ins are stored as local-day strings (YYYY-MM-DD) to keep
+// streak math timezone-safe regardless of where the server runs.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Habit {
+  id        String    @id @default(cuid())
+  name      String
+  emoji     String    @default("🌱")
+  species   String    @default("daisy")
+  createdAt DateTime  @default(now())
+  sortOrder Int       @default(0)
+  checkins  Checkin[]
+
+  @@map("habits")
+}
+
+model Checkin {
+  id        String   @id @default(cuid())
+  habitId   String
+  /// Local day key, e.g. "2026-08-12"
+  date      String
+  createdAt DateTime @default(now())
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([habitId])
+  @@map("checkins")
+}
